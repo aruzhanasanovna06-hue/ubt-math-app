@@ -1,0 +1,107 @@
+import streamlit as st
+import random
+import math
+
+st.set_page_config(page_title="ҰБТ Математика HARD", layout="centered")
+
+st.title("📘 ҰБТ Математика HARD LEVEL")
+st.write("Бұл деңгей ҰБТ-ның күрделі есептеріне жақын")
+
+# ------------------ ЕСЕП ГЕНЕРАЦИЯСЫ ------------------
+def generate_problem():
+
+    t = random.choice([
+        "quadratic", 
+        "log", 
+        "trig", 
+        "system", 
+        "probability",
+        "function"
+    ])
+
+    # ------------------ КВАДРАТ ТЕҢДЕУ (қиын) ------------------
+    if t == "quadratic":
+        a = random.randint(1, 3)
+        x1 = random.randint(-6, 6)
+        x2 = random.randint(-6, 6)
+
+        b = -(x1 + x2) * a
+        c = (x1 * x2) * a
+
+        question = f"{a}x² + ({b})x + ({c}) = 0 түбірлерінің көбейтіндісін тап"
+        answer = x1 * x2
+        hint = "Виет: x1·x2 = c/a"
+
+    # ------------------ ЛОГАРИФМ ------------------
+    elif t == "log":
+        base = 2
+        power = random.randint(2, 6)
+        value = base ** power
+
+        question = f"log₂({value}) мәнін тап"
+        answer = power
+        hint = "Логарифм: log₂(2^n) = n"
+
+    # ------------------ ТРИГОНОМЕТРИЯ ------------------
+    elif t == "trig":
+        angle = random.choice([0, 30, 45, 60, 90])
+        values = {0:0, 30:0.5, 45:math.sqrt(2)/2, 60:math.sqrt(3)/2, 90:1}
+
+        question = f"sin({angle}°) мәні"
+        answer = round(values[angle], 3)
+        hint = "sin негізгі бұрыштар: 0, 1/2, √2/2, √3/2, 1"
+
+    # ------------------ ЖҮЙЕ ------------------
+    elif t == "system":
+        x = random.randint(1, 10)
+        y = random.randint(1, 10)
+
+        question = f"x + y = {x+y}, x - y = {x-y} болса x тап"
+        answer = x
+        hint = "Екі теңдеуді қос: 2x шығады"
+
+    # ------------------ ЫҚТИМАЛДЫҚ ------------------
+    elif t == "probability":
+        total = random.randint(10, 30)
+        good = random.randint(1, total-1)
+
+        question = f"{total} заттың ішінде {good} дұрыс. Кездейсоқ таңдау ықтималдығы?"
+        answer = round(good/total, 2)
+        hint = "Ықтималдық = қолайлы / барлық"
+
+    # ------------------ ФУНКЦИЯ ------------------
+    else:
+        x = random.randint(1, 5)
+        a = random.randint(1, 5)
+        b = random.randint(1, 10)
+
+        question = f"f(x) = {a}x + {b}, f({x}) мәні"
+        answer = a*x + b
+        hint = "Функцияға x орнына сан қой"
+
+    return question, answer, hint
+
+
+# ------------------ SESSION ------------------
+if "q" not in st.session_state:
+    st.session_state.q, st.session_state.a, st.session_state.h = generate_problem()
+
+if st.button("🔄 Жаңа HARD есеп"):
+    st.session_state.q, st.session_state.a, st.session_state.h = generate_problem()
+
+# ------------------ ЕСЕП ------------------
+st.header("📌 Есеп:")
+st.subheader(st.session_state.q)
+
+user = st.number_input("Жауап:", step=0.1)
+
+# ------------------ ТЕКСЕРУ ------------------
+if st.button("✅ Тексеру"):
+    if abs(user - st.session_state.a) < 0.01:
+        st.success("Дұрыс! 🎉")
+    else:
+        st.error("Қате ❌")
+
+# ------------------ HINT ------------------
+if st.button("💡 Hint"):
+    st.info(st.session_state.h)
